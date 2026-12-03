@@ -1,0 +1,21 @@
+import { expect, it } from "vitest";
+import { unzipSync, strFromU8 } from "fflate";
+import { archive } from "@/features/export/archive";
+import type { Repository } from "@/features/families/repository";
+import { demoData } from "@/features/memories/demo";
+it("archives media bytes, UTF-8 data and escaped offline HTML", async () => {
+  const demo=demoData("he");
+  const audio={id:"voice",type:"audio" as const,name:"../voice.wav",size:4,mime:"audio/wav",duration:1};
+  const record={...demo.memories[0],content:"<script>שלום</script>",description:"=4+4",attachments:[audio]};
+  const repository={media:async () => "data:audio/wav;base64,AAECAw=="} as unknown as Repository;
+  const result=new Response(archive(repository,demo.children,[record],"he") as ReadableStream<Uint8Array<ArrayBuffer>>);
+  const zip=unzipSync(new Uint8Array(await result.arrayBuffer()));
+  const manifest=JSON.parse(strFromU8(zip["manifest.json"]));
+  const path=manifest.memories[0].attachments[0].file;
+  expect(path).not.toContain("../");
+  expect(zip[path]).toEqual(Uint8Array.from([0,1,2,3]));
+  expect(strFromU8(zip["index.html"])).toContain(`<audio controls preload="none" src="${path}">`);
+  expect(strFromU8(zip["index.html"])).toContain("&lt;script&gt;שלום&lt;/script&gt;");
+  expect(strFromU8(zip["memories.csv"])).toContain("'=4+4");
+  expect(JSON.parse(strFromU8(zip["memories.json"]))[0].content).toBe("<script>שלום</script>");
+});
