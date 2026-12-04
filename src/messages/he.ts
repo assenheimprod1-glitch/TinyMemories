@@ -26,6 +26,8 @@ const he: typeof en = {
   color: "צבע אישי", avatar: "תמונת פרופיל", language: "שפה", profile: "הפרופיל שלי", family: "משפחה", invite: "הזמנת בן או בת משפחה",
   email: "אימייל", password: "סיסמה", login: "כניסה", register: "יצירת חשבון", logout: "יציאה", enterDemo: "פתיחת ההדגמה",
   authText: "יומן פרטי למשפחה שלכם.", authError: "הכניסה נכשלה. יש לבדוק את הפרטים ולנסות שוב.", authConfirm: "יש לאשר את החשבון בקישור שנשלח לאימייל.",
+  continueWithGoogle: "המשך עם Google", orUseEmail: "או כניסה באימייל", googleError: "לא ניתן להתחיל כניסה עם Google. אפשר לנסות שוב.",
+  authCallbackError: "לא הצלחנו להשלים את הכניסה. אפשר לנסות שוב.",
   missingConfig: "יש לחבר את Supabase כדי לפתוח את היומן הפרטי.", createFamily: "יצירת משפחה", familyName: "שם המשפחה", inviteLink: "קישור הזמנה", makeLink: "יצירת קישור הזמנה",
   copy: "העתקת קישור", copied: "הקישור הועתק", accept: "הצטרפות למשפחה", inviteFailed: "ההזמנה אינה תקפה, פג תוקפה או שהיא מיועדת לכתובת אימייל אחרת.",
   role: "תפקיד", owner: "בעלים", editor: "עריכה", viewer: "צפייה", members: "בני משפחה", removeMember: "להסיר את בן המשפחה?", me: "אני",

@@ -25,6 +25,12 @@ Open [localhost:3000](http://localhost:3000). The development demo opens when bo
 
 The app uses the publishable key plus each person's authenticated Supabase session. Family checks are enforced by SQL grants, guarded write functions, row-level security, and storage policies. Audio and images use short-lived signed URLs. Photo thumbnails are generated in the browser and the originals are stored separately. Removed and abandoned objects are cleaned through Storage when an editor or owner opens that family journal. The service worker only caches public static assets and framework bundles.
 
+## Google sign-in
+
+1. In Google Cloud, configure Google Auth Platform for Tiny Memories. Create an OAuth client of type **Web application**. For local testing, add `http://localhost:3000` under **Authorized JavaScript origins**. Add the deployed app's HTTPS origin for production. For an external app in testing, add your Google account under **Audience → Test users**. [Google Auth Platform setup](https://developers.google.com/workspace/guides/configure-oauth-consent)
+2. In the Google client, set **Authorized redirect URIs** to the callback displayed in **Supabase → Authentication → Sign In / Providers → Google**. For a hosted project, it is `https://<project-ref>.supabase.co/auth/v1/callback`. Copy the Google **Client ID** and **Client Secret** into that Supabase provider page, enable Google, and save. Keep the secret in Supabase. [Supabase Google provider setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
+3. In **Supabase → Authentication → URL Configuration**, add `http://localhost:3000/auth/callback` to **Redirect URLs** for local development. Add the equivalent HTTPS callback for production. Use the same origin to open the app and receive the callback. Refresh the sign-in page after saving. [Supabase redirect URL setup](https://supabase.com/docs/guides/auth/redirect-urls)
+
 ## Checks
 
 ```bash

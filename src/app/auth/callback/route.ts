@@ -1,16 +1,24 @@
-import { NextResponse } from "next/server";
 import { serverClient } from "@/lib/supabase/server";
-import { configured, appOrigin } from "@/lib/supabase/config";
+import { configured } from "@/lib/supabase/config";
+
+function redirectTo(path: string) {
+  return new Response(null, { status: 303, headers: { Location: path, "Cache-Control": "private, no-store" } });
+}
 
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
-  const base = appOrigin(origin);
+  const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
-  if (configured && (code || tokenHash)) {
-    const client = await serverClient();
-    const { error } = tokenHash ? await client.auth.verifyOtp({ type:"email", token_hash:tokenHash }) : await client.auth.exchangeCodeForSession(code || "");
-    if (!error) return NextResponse.redirect(new URL("/auth/complete",base));
+  const failed = tokenHash ? "/auth?error=confirmation" : "/auth?error=oauth";
+  if (!configured || (!code && !tokenHash) || searchParams.has("error") || searchParams.has("error_code")) return redirectTo(failed);
+
+  try {
+    const { auth } = await serverClient();
+    const { error } = tokenHash
+      ? await auth.verifyOtp({ type: "email", token_hash: tokenHash })
+      : await auth.exchangeCodeForSession(code || "");
+    return redirectTo(error ? failed : "/auth/complete");
+  } catch {
+    return redirectTo(failed);
   }
-  return NextResponse.redirect(new URL("/auth?error=confirmation",base));
 }

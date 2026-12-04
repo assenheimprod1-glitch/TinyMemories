@@ -25,6 +25,8 @@ const en = {
   color: "Accent color", avatar: "Profile photo", language: "Language", profile: "Your profile", family: "Family", invite: "Invite a family member",
   email: "Email", password: "Password", login: "Sign in", register: "Create an account", logout: "Sign out", enterDemo: "Open the demo",
   authText: "A private journal for your family.", authError: "Sign-in failed. Check your details and try again.", authConfirm: "Check your email to confirm your account.",
+  continueWithGoogle: "Continue with Google", orUseEmail: "or use email", googleError: "Google sign-in couldn’t start. Please try again.",
+  authCallbackError: "We couldn’t finish signing you in. Please try again.",
   missingConfig: "Connect Supabase to open your private journal.", createFamily: "Create a family", familyName: "Family name", inviteLink: "Invitation link", makeLink: "Create invitation link",
   copy: "Copy link", copied: "Link copied", accept: "Join family", inviteFailed: "This invitation is invalid, expired, or belongs to another email address.",
   role: "Role", owner: "Owner", editor: "Editor", viewer: "Viewer", members: "Family members", removeMember: "Remove member?", me: "You",
