@@ -1,4 +1,4 @@
-const STATIC_CACHE = "tiny-memories-static-v3";
+const STATIC_CACHE = "tiny-memories-static-v4";
 const BRANDING = new Set(["/icon-192.png", "/icon-512.png", "/icon-maskable.png", "/favicon-32.png", "/apple-touch-icon.png", "/brand-logo.webp", "/journal-cover.webp", "/manifest.webmanifest"]);
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(STATIC_CACHE).then(cache => cache.addAll([...BRANDING])).then(() => self.skipWaiting()));

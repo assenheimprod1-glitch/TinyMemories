@@ -51,7 +51,7 @@ small { font-size:.81rem; color:var(--muted) }
 .skip-link { position:fixed; inset-inline-start:15px; z-index:100; transform:translateY(-160%); background:white; padding:12px }
 .skip-link:focus { transform:translateY(12px) }
 .brand { display:inline-grid; justify-items:center; gap:4px; text-align:center }
-.brand-logo { display:block; inline-size:136px; block-size:auto; mix-blend-mode:multiply }
+.brand-logo { display:block; inline-size:136px; block-size:auto }
 .brand small { font-size:.73rem; color:var(--muted) }
 .auth-card .brand { justify-self:start }
 .auth-card .brand-logo { inline-size:154px }
