@@ -1,20 +1,20 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { preconnect } from "react-dom";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Brand } from "@/components/layout/brand";
 import { useJournal } from "@/components/layout/journal-context";
 import { Button } from "@/components/ui/button";
-import { appOrigin, configured, demoMode, supabaseKey, supabaseUrl } from "@/lib/supabase/config";
+import { appOrigin, configured, demoMode, supabaseUrl } from "@/lib/supabase/config";
 import { browserClient } from "@/lib/supabase/client";
 
-export function AuthScreen() {
+export function AuthScreen({ googleEnabled }: { googleEnabled: boolean }) {
   const { language, setLanguage, t, reload } = useJournal();
   const router = useRouter();
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState<"email" | "google" | null>(null);
-  const [googleEnabled, setGoogleEnabled] = useState(false);
   const [message, setMessage] = useState("");
   const [callbackError, setCallbackError] = useState<"confirmation" | "oauth" | null>(null);
   useEffect(() => {
@@ -23,22 +23,6 @@ export function AuthScreen() {
       setCallbackError(error === "confirmation" || error === "oauth" ? error : null);
     }, 0);
     return () => clearTimeout(timer);
-  }, []);
-  useEffect(() => {
-    if (!configured) return;
-    const controller = new AbortController();
-    async function checkProviders() {
-      try {
-        const response = await fetch(new URL("/auth/v1/settings", supabaseUrl), {
-          headers: { apikey: supabaseKey }, signal: controller.signal, cache: "no-store",
-        });
-        if (!response.ok) return;
-        const settings: { external?: { google?: boolean } } = await response.json();
-        if (!controller.signal.aborted) setGoogleEnabled(settings?.external?.google === true);
-      } catch { /* Email sign-in remains available if the provider check fails. */ }
-    }
-    void checkProviders();
-    return () => controller.abort();
   }, []);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -78,6 +62,8 @@ export function AuthScreen() {
     } finally { setBusy(null); }
   }
   const status = message || (callbackError === "oauth" ? t.authCallbackError : callbackError === "confirmation" ? t.authError : "");
+  if (googleEnabled) preconnect(supabaseUrl);
+
   return <main className="auth-page auth-entry">
     <div className="auth-art" aria-hidden="true" />
     <section className="auth-card panel">

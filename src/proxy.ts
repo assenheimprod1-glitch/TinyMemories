@@ -17,4 +17,4 @@ export async function proxy(request: NextRequest) {
   response.headers.set("Cache-Control","private, no-store");
   return response;
 }
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|sw.js|.*\\.(?:svg|png|webp|ico|wav)$).*)"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|sw.js|.*\\.(?:svg|png|webp|ico|wav|jpg)$).*)"] };

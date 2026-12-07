@@ -11,7 +11,7 @@ import { MemoryForm } from "@/features/memories/memory-form";
 import { Avatar } from "@/features/children/avatar";
 import { AuthScreen } from "@/features/authentication/auth-screen";
 
-export function JournalShell({ children }: { children: ReactNode }) {
+export function JournalShell({ children, googleEnabled }: { children: ReactNode; googleEnabled: boolean }) {
   const j = useJournal();
   const path = usePathname();
   const [adding, setAdding] = useState(false);
@@ -30,7 +30,7 @@ export function JournalShell({ children }: { children: ReactNode }) {
       keyboardInput();
     };
   }, []);
-  if (!j.demo && j.ready && !j.account) return <AuthScreen />;
+  if (!j.demo && j.ready && !j.account) return <AuthScreen googleEnabled={googleEnabled} />;
   if (!j.ready) return <main className="boot" aria-busy="true"><Brand /><div className="skeleton" /></main>;
 
   const nav = [

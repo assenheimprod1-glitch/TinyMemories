@@ -1,2 +1,6 @@
 import { AuthScreen } from "@/features/authentication/auth-screen";
-export default function Page() { return <AuthScreen />; }
+import { isGoogleEnabled } from "@/lib/supabase/providers";
+
+export default async function Page() {
+  return <AuthScreen googleEnabled={await isGoogleEnabled()} />;
+}
