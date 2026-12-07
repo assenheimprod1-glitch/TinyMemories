@@ -50,13 +50,11 @@ small { font-size:.81rem; color:var(--muted) }
 }
 .skip-link { position:fixed; inset-inline-start:15px; z-index:100; transform:translateY(-160%); background:white; padding:12px }
 .skip-link:focus { transform:translateY(12px) }
-.brand { display:inline-flex; align-items:center; gap:11px; white-space:nowrap; text-align:start }
-.brand-mark {
-  display:block; inline-size:42px; block-size:42px; border-radius:12px; flex:none;
-}
-.brand-copy { display:grid; gap:2px }
-.brand-wordmark { display:block; inline-size:144px; block-size:auto }
-.brand-copy small { font-size:.73rem; color:var(--muted) }
+.brand { display:inline-grid; justify-items:center; gap:4px; text-align:center }
+.brand-logo { display:block; inline-size:136px; block-size:auto; mix-blend-mode:multiply }
+.brand small { font-size:.73rem; color:var(--muted) }
+.auth-card .brand { justify-self:start }
+.auth-card .brand-logo { inline-size:154px }
 .app-shell { display:grid; grid-template-columns:238px minmax(0,1fr); min-height:100dvh }
 .sidebar {
   position:sticky; top:0; height:100dvh; display:flex; flex-direction:column; gap:24px;
@@ -344,7 +342,6 @@ html[data-journal-input=pointer] .modal { transition:opacity 155ms var(--ease-ou
 @media (max-width:1050px) {
   .app-shell { grid-template-columns:209px minmax(0,1fr) }
   .sidebar { padding-inline:13px }
-  .sidebar .brand { gap:8px }.sidebar .brand-wordmark { inline-size:132px }
   .main-content,.topbar { padding-inline:25px }
   .memory-card { padding:14px }
   .stat-tile { padding:9px; gap:8px }.stat-icon { width:37px; height:37px }
@@ -356,8 +353,7 @@ html[data-journal-input=pointer] .modal { transition:opacity 155ms var(--ease-ou
   .mobile-brand { display:inline-flex; align-items:center; min-height:44px }
   .topbar { min-height:63px; padding-inline:14px; padding-top:env(safe-area-inset-top) }
   .topbar-actions { gap:6px }.language-link { padding-inline:8px; gap:5px }
-  .brand-mark { width:34px; height:34px; border-radius:10px }
-  .brand-wordmark { inline-size:128px }.brand { gap:8px }
+  .mobile-brand .brand-logo { inline-size:82px }
   .main-content { padding:13px 13px calc(103px + env(safe-area-inset-bottom)) }
   .mobile-nav {
     position:fixed; display:flex; align-items:center; justify-content:space-around; min-height:62px;
