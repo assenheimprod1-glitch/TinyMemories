@@ -78,7 +78,8 @@ export function AuthScreen() {
     } finally { setBusy(null); }
   }
   const status = message || (callbackError === "oauth" ? t.authCallbackError : callbackError === "confirmation" ? t.authError : "");
-  return <main className="auth-page">
+  return <main className="auth-page auth-entry">
+    <div className="auth-art" aria-hidden="true" />
     <section className="auth-card panel">
       <Brand subtitle={t.tagline} />
       <h1>{register ? t.register : t.login}</h1><p>{configured || demoMode ? t.authText : t.missingConfig}</p>

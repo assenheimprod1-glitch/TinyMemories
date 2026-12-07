@@ -79,33 +79,35 @@ export function MemoryForm({ memory, close }: { memory?: Memory; close: () => vo
       j.refresh(); toast.success(t.saved); close();
     } catch { setUploadError(t.saveError); } finally { setUpload(null); submitting.current = false; }
   }
-  return <Modal title={memory ? t.edit : t.add} close={t.close} busy={disabled} onClose={close} full><form className="form-stack capture-form" onSubmit={event => void handleSubmit(save)(event)} noValidate>
-    <div className="form-grid"><label>{t.child}{memory ? <><input readOnly value={j.children.find(c => c.id === memory.childId)?.name || ""} /><input type="hidden" {...register("childId")} /></> : <select {...register("childId")}>{j.children.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}</label>
-      <label>{t.type}<select {...register("type")}>{memoryTypes.map(x => <option key={x} value={x}>{t[x]}</option>)}</select></label></div>
-    <label>{t.content}<textarea dir="auto" {...register("content")} placeholder={t.contentHint} rows={type === "funny_word" ? 2 : 4} aria-invalid={Boolean(errors.content)} required autoFocus /></label>
-    {type === "funny_word" && <label>{t.correct}<input dir="auto" maxLength={300} {...register("correctWord")} /></label>}
-    <details className="capture-details" open={memory?.description || memory?.tags.length ? true : undefined}><summary>{t.optional}<ChevronDown size={17} /></summary>
-      <div className="form-stack"><label>{t.description}<textarea dir="auto" rows={3} maxLength={24000} {...register("description")} /></label>
-        <div className="form-grid"><label>{t.date}<input dir="ltr" type="date" {...register("date")} aria-invalid={Boolean(errors.date)} /></label><label>{t.tags}<input dir="auto" maxLength={600} {...register("tags")} /></label></div>
-        <label className="check-label"><input type="checkbox" {...register("favorite")} /><Star size={16} />{t.favorite}</label>
-      </div>
-    </details>
-    <section className="capture-media"><div className="button-row">
-      <Recorder t={t} disabled={disabled} onAudio={setAudio} onBusy={setRecording} onError={setFileError} />
-      <Button type="button" variant="secondary" disabled={disabled} onClick={() => audioInput.current?.click()}><Paperclip size={17} />{t.uploadAudio}</Button>
-      <Button type="button" variant="secondary" disabled={disabled} onClick={() => filesInput.current?.click()}><ImagePlus size={17} />{t.choosePhotos}</Button>
-      <Button type="button" variant="secondary" disabled={disabled} onClick={() => camera.current?.click()}><Camera size={17} />{t.camera}</Button></div>
-      <input ref={audioInput} type="file" accept={audioMimes.join(",")} hidden onChange={e => void select(e.currentTarget, "audio")} />
-      <input ref={filesInput} type="file" accept={imageMimes.join(",")} multiple hidden onChange={e => void select(e.currentTarget, "image")} />
-      <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={e => void select(e.currentTarget, "image")} />
-      <small>{t.mediaLimit}</small>
-      {preparing && <span role="status">{t.loading}</span>}{fileError && <div className="form-error" role="alert">{fileError}</div>}
-      {audio && <div className="media-preview-row"><AudioPlayer key={audio.id} attachment={audio} resolve={variant => repository?.media(audio, variant) ?? Promise.resolve("")} t={t} /><Button type="button" variant="ghost" disabled={disabled} onClick={() => remove(audio.id)}>{t.remove}</Button></div>}
-      {!!photos.length && <div className="photo-previews">{photos.map(a => <PhotoPreview key={a.id} item={a} get={resolve} remove={() => { if (!disabled) remove(a.id); }} label={t.removeAttachment} />)}</div>}
-    </section>
-    {Object.keys(errors).length > 0 && <div className="form-error" role="alert">{t.invalid}</div>}
-    {uploadError && <div className="form-error" role="alert">{uploadError}</div>}
-    {upload !== null && <label>{t.uploading}<progress value={upload} max={1} /></label>}
+  return <Modal title={memory ? t.edit : t.add} close={t.close} busy={disabled} onClose={close} full className="capture-sheet"><form className="form-stack capture-form" onSubmit={event => void handleSubmit(save)(event)} noValidate>
+    <div className="form-stack capture-fields">
+      <div className="form-grid"><label>{t.child}{memory ? <><input readOnly value={j.children.find(c => c.id === memory.childId)?.name || ""} /><input type="hidden" {...register("childId")} /></> : <select {...register("childId")}>{j.children.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}</label>
+        <label>{t.type}<select {...register("type")}>{memoryTypes.map(x => <option key={x} value={x}>{t[x]}</option>)}</select></label></div>
+      <label className="capture-content">{t.content}<textarea dir="auto" {...register("content")} placeholder={t.contentHint} rows={type === "funny_word" ? 2 : 4} aria-invalid={Boolean(errors.content)} required autoFocus /></label>
+      {type === "funny_word" && <label>{t.correct}<input dir="auto" maxLength={300} {...register("correctWord")} /></label>}
+      <details className="capture-details" open={memory?.description || memory?.tags.length ? true : undefined}><summary>{t.optional}<ChevronDown size={17} /></summary>
+        <div className="form-stack"><label>{t.description}<textarea dir="auto" rows={3} maxLength={24000} {...register("description")} /></label>
+          <div className="form-grid"><label>{t.date}<input dir="ltr" type="date" {...register("date")} aria-invalid={Boolean(errors.date)} /></label><label>{t.tags}<input dir="auto" maxLength={600} {...register("tags")} /></label></div>
+          <label className="check-label"><input type="checkbox" {...register("favorite")} /><Star size={16} />{t.favorite}</label>
+        </div>
+      </details>
+      <section className="capture-media"><div className="button-row">
+        <Recorder t={t} disabled={disabled} onAudio={setAudio} onBusy={setRecording} onError={setFileError} />
+        <Button type="button" variant="secondary" disabled={disabled} onClick={() => audioInput.current?.click()}><Paperclip size={17} />{t.uploadAudio}</Button>
+        <Button type="button" variant="secondary" disabled={disabled} onClick={() => filesInput.current?.click()}><ImagePlus size={17} />{t.choosePhotos}</Button>
+        <Button type="button" variant="secondary" disabled={disabled} onClick={() => camera.current?.click()}><Camera size={17} />{t.camera}</Button></div>
+        <input ref={audioInput} type="file" accept={audioMimes.join(",")} hidden onChange={e => void select(e.currentTarget, "audio")} />
+        <input ref={filesInput} type="file" accept={imageMimes.join(",")} multiple hidden onChange={e => void select(e.currentTarget, "image")} />
+        <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={e => void select(e.currentTarget, "image")} />
+        <small>{t.mediaLimit}</small>
+        {preparing && <span role="status">{t.loading}</span>}{fileError && <div className="form-error" role="alert">{fileError}</div>}
+        {audio && <div className="media-preview-row"><AudioPlayer key={audio.id} attachment={audio} resolve={variant => repository?.media(audio, variant) ?? Promise.resolve("")} t={t} /><Button type="button" variant="ghost" disabled={disabled} onClick={() => remove(audio.id)}>{t.remove}</Button></div>}
+        {!!photos.length && <div className="photo-previews">{photos.map(a => <PhotoPreview key={a.id} item={a} get={resolve} remove={() => { if (!disabled) remove(a.id); }} label={t.removeAttachment} />)}</div>}
+      </section>
+      {Object.keys(errors).length > 0 && <div className="form-error" role="alert">{t.invalid}</div>}
+      {uploadError && <div className="form-error" role="alert">{uploadError}</div>}
+      {upload !== null && <label>{t.uploading}<progress value={upload} max={1} /></label>}
+    </div>
     <footer className="button-row form-actions"><Button type="button" variant="secondary" disabled={disabled} onClick={close}>{t.cancel}</Button><Button disabled={disabled}>{upload !== null ? t.loading : uploadError ? t.retry : t.save}</Button></footer>
   </form></Modal>;
 }

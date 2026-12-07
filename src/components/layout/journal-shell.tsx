@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarDays, ChevronDown, Heart, House, Plus, Settings, Users, LockKeyhole, Sparkles } from "lucide-react";
+import { BookOpen, CalendarDays, ChevronDown, Globe2, Heart, House, Plus, Settings, UserRound, Users, LockKeyhole, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -18,8 +18,17 @@ export function JournalShell({ children }: { children: ReactNode }) {
   const t = j.t;
   useEffect(() => {
     function openMemory() { setAdding(true); }
+    function pointerInput() { document.documentElement.dataset.journalInput = "pointer"; }
+    function keyboardInput() { delete document.documentElement.dataset.journalInput; }
     window.addEventListener("tm:add", openMemory);
-    return () => window.removeEventListener("tm:add", openMemory);
+    document.addEventListener("pointerdown", pointerInput, { passive: true });
+    document.addEventListener("keydown", keyboardInput);
+    return () => {
+      window.removeEventListener("tm:add", openMemory);
+      document.removeEventListener("pointerdown", pointerInput);
+      document.removeEventListener("keydown", keyboardInput);
+      keyboardInput();
+    };
   }, []);
   if (!j.demo && j.ready && !j.account) return <AuthScreen />;
   if (!j.ready) return <main className="boot" aria-busy="true"><Brand /><div className="skeleton" /></main>;
@@ -34,7 +43,7 @@ export function JournalShell({ children }: { children: ReactNode }) {
   const canEdit = j.family && j.family.role !== "viewer";
   const child = j.children.find(c => c.id === j.childId) || j.children[0];
   const navLinks = nav.map(({ href, label, Icon }) => <Link key={href} href={href} className={path === href ? "nav-link active" : "nav-link"} aria-current={path === href ? "page" : undefined}>
-    <Icon size={19} strokeWidth={1.9} /><span>{label}</span>
+    <Icon size={19} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span>
   </Link>);
   return <div className="app-shell">
     <a href="#journal-main" className="skip-link">{t.yourMemories}</a>
@@ -53,8 +62,8 @@ export function JournalShell({ children }: { children: ReactNode }) {
     <div className="app-main">
       <header className="topbar"><Link href="/" className="mobile-brand"><Brand /></Link><div className="topbar-label"><BookOpen size={17} />{t.journal}</div>
         <div className="topbar-actions">
-          <Link href="/settings" className="language-link" aria-label={t.language}>{j.language === "he" ? "עברית" : "English"}</Link>
-          <Link href="/settings" className="profile-link" aria-label={t.profile}>{j.account?.name?.trim().slice(0, 1) || <Users size={17} />}</Link>
+          <Link href="/settings" className="language-link" aria-label={t.language}><Globe2 size={15} aria-hidden="true" />{j.language === "he" ? "עברית" : "English"}</Link>
+          <Link href="/settings" className="profile-link" aria-label={t.profile}>{j.account?.name?.trim().slice(0, 1) || <UserRound size={17} />}</Link>
         </div>
       </header>
       <main id="journal-main" className="main-content">{children}</main>

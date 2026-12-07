@@ -1,6 +1,6 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { CalendarDays, Camera, ChevronLeft, ChevronRight, Ellipsis, Flag, Heart, ImageIcon, MessageCircle, NotebookPen, Quote, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { CalendarDays, Camera, ChevronLeft, ChevronRight, Ellipsis, Flag, Heart, ImageIcon, Maximize2, MessageCircle, NotebookPen, Quote, Sparkles, Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useJournal } from "@/components/layout/journal-context";
@@ -28,7 +28,7 @@ function Photo({ attachment, full = false, onOpen }: { attachment: Attachment; f
   // eslint-disable-next-line @next/next/no-img-element
   const img = url && <img src={url} alt={attachment.name} loading={full ? "eager" : "lazy"} />;
   const content = img || <span className="photo-placeholder" aria-label={error ? t.unavailable : t.loading}><ImageIcon size={23} /></span>;
-  return <div ref={element} className={full ? "photo-full" : "memory-photo"}>{full ? content : <button type="button" aria-label={t.openPhoto} onClick={onOpen}>{content}</button>}</div>;
+  return <div ref={element} className={full ? "photo-full" : "memory-photo"}>{full ? content : <button type="button" aria-label={t.openPhoto} onClick={onOpen}>{content}{url && <span className="photo-expand" aria-hidden="true"><Maximize2 size={15} /></span>}</button>}</div>;
 }
 export function MemoryCard({ memory, detail = false, trash = false, onDeleted }: { memory: Memory; detail?: boolean; trash?: boolean; onDeleted?: () => void }) {
   const j = useJournal();
@@ -39,17 +39,39 @@ export function MemoryCard({ memory, detail = false, trash = false, onDeleted }:
   const date = memory.date ? localDate(memory.date, j.language, { day: "numeric", month: "short", year: "numeric" }) : t.dateUnknown;
   const [editing, setEditing] = useState(false);
   const [menu, setMenu] = useState(false);
+  const menuId = useId();
+  const menuAnchor = useRef<HTMLDivElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   const [confirm, setConfirm] = useState<"trash" | "delete" | null>(null);
   const [photo, setPhoto] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
-  const [favorite, setFavorite] = useState<boolean | null>(null);
-  const starred = favorite ?? memory.favorite;
+  const [favorite, setFavorite] = useState<{ memory: Memory; value: boolean } | null>(null);
+  const starred = favorite?.memory === memory ? favorite.value : memory.favorite;
   const photos = memory.attachments.filter(a => a.type === "image");
   const audio = memory.attachments.find(a => a.type === "audio");
   const canEdit = j.family?.role !== "viewer";
+  useEffect(() => {
+    if (!menu) return;
+    function dismissOutside(event: PointerEvent | FocusEvent) {
+      if (event.target instanceof Node && !menuAnchor.current?.contains(event.target)) setMenu(false);
+    }
+    function dismissOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setMenu(false);
+      menuTrigger.current?.focus();
+    }
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    document.addEventListener("keydown", dismissOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("focusin", dismissOutside);
+      document.removeEventListener("keydown", dismissOnEscape);
+    };
+  }, [menu]);
   async function changeFavorite() {
     if (!repository || busy) return;
-    setBusy(true); setFavorite(!starred);
+    setBusy(true); setFavorite({ memory, value: !starred });
     try { await repository.favorite(memory.id, !starred); j.refresh(); }
     catch { setFavorite(null); toast.error(t.saveError); }
     finally { setBusy(false); }
@@ -63,8 +85,8 @@ export function MemoryCard({ memory, detail = false, trash = false, onDeleted }:
   return <article className={`memory-card panel accent-${memory.type} ${detail ? "memory-detail" : ""}`}>
     <div className="card-top"><span className="category-tag"><Icon size={15} />{t[memory.type]}</span><div className="card-actions">
       {!trash && <button type="button" className={`icon-button heart-button ${starred ? "starred" : ""}`} aria-label={starred ? t.unfavorite : t.favorite} aria-pressed={starred} disabled={busy} onClick={() => void changeFavorite()}><Heart size={20} fill={starred ? "currentColor" : "none"} /></button>}
-      {!trash && canEdit && <div className="action-anchor"><button type="button" className="icon-button" aria-label={t.details} aria-expanded={menu} onClick={() => setMenu(!menu)}><Ellipsis size={22} /></button>
-        {menu && <div className="action-menu"><Button variant="ghost" onClick={() => { setMenu(false); setEditing(true); }}><NotebookPen size={16} />{t.edit}</Button><Button variant="ghost" onClick={() => { setMenu(false); setConfirm("trash"); }}><Trash2 size={16} />{t.delete}</Button></div>}
+      {!trash && canEdit && <div className="action-anchor" ref={menuAnchor}><button ref={menuTrigger} type="button" className="icon-button" aria-label={t.details} aria-expanded={menu} aria-controls={menu ? menuId : undefined} onClick={() => setMenu(!menu)}><Ellipsis size={22} /></button>
+        {menu && <div id={menuId} className="action-menu"><Button variant="ghost" onClick={() => { menuTrigger.current?.focus(); setMenu(false); setEditing(true); }}><NotebookPen size={16} />{t.edit}</Button><Button variant="ghost" onClick={() => { menuTrigger.current?.focus(); setMenu(false); setConfirm("trash"); }}><Trash2 size={16} />{t.delete}</Button></div>}
       </div>}
     </div></div>
     <div className="card-body"><Icon className="card-watermark" size={61} strokeWidth={1.1} aria-hidden="true" />
